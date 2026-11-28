@@ -73,12 +73,16 @@ class ViitePalvelu:
             viiteavain = self._muodosta_viiteavain(viite)
 
         tiedot["viiteavain"] = viiteavain
+
         if tyyppi == "book":
             self.varasto.lisaa_teos(tiedot)
-        else:
+        elif tyyppi == "article":
             self.varasto.lisaa_artikkeli(tiedot)
+        elif tyyppi == "inproceedings":
+            self.varasto.lisaa_konferenssiviite(tiedot)
 
         return viiteavain
+
 
     def lisaa_teos(self, teos):
         teos.setdefault("kustantaja", "")
@@ -100,6 +104,20 @@ class ViitePalvelu:
         )
 
         return self._tallenna_viite(artikkeli, "article")
+
+
+    def lisaa_konferenssiviite(self, konferenssiviite):
+        konferenssiviite.setdefault("volume", "")
+        konferenssiviite.setdefault("pages", "")
+        konferenssiviite.setdefault("kustantaja", "")
+
+        konferenssiviite = self._validoi_tiedot(
+            konferenssiviite,
+            ("tekijat", "otsikko", "booktitle", "vuosi")
+        )
+
+        return self._tallenna_viite(konferenssiviite, "inproceedings")
+
 
     def poista_viite(self, viiteavain):
         viiteavain = viiteavain.strip()
