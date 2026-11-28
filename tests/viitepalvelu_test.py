@@ -12,6 +12,9 @@ class ViiteVarastoStub:
     def lisaa_artikkeli(self, artikkeli):
         self.teokset.append(artikkeli)
 
+    def lisaa_konferenssiviite(self, konferenssiviite):
+        self.teokset.append(konferenssiviite)
+
     def listaa_teokset(self):
         return self.teokset
 
@@ -242,3 +245,66 @@ class TestViitePalvelu(unittest.TestCase):
         )
 
         self.assertEqual(viiteavain, "Jari2022ab")
+
+    def konferenssiviite(self, **muutokset):
+        tiedot = {
+            "viiteavain": "Tervo2022",
+            "tekijat": "Tervo, Jari",
+            "otsikko": "Esimerkkiartikkeli",
+            "booktitle": "Proceedings of Example Conference",
+            "vuosi": "2022",
+            "volume": "10",
+            "pages": "15-20",
+            "kustantaja": "Example Publisher",
+        }
+        tiedot.update(muutokset)
+        return tiedot
+
+    def test_kelvollinen_konferenssiviite_tallentuu_varastoon(self):
+        self.palvelu.lisaa_konferenssiviite(self.konferenssiviite())
+
+        self.assertEqual(len(self.varasto.teokset), 1)
+        self.assertEqual(
+            self.varasto.teokset[0]["booktitle"],
+            "Proceedings of Example Conference"
+        )
+
+    def test_konferenssiviitteen_vuosi_muutetaan_kokonaisluvuksi(self):
+        self.palvelu.lisaa_konferenssiviite(self.konferenssiviite())
+
+        self.assertEqual(self.varasto.teokset[0]["vuosi"], 2022)
+
+    def test_konferenssiviitteen_pakollinen_kentta_aiheuttaa_virheen(self):
+        with self.assertRaises(ValueError):
+            self.palvelu.lisaa_konferenssiviite(
+                self.konferenssiviite(booktitle="")
+            )
+
+        self.assertEqual(self.varasto.teokset, [])
+
+    def test_konferenssiviitteen_vapaaehtoiset_kentat_voivat_olla_tyhjia(self):
+        self.palvelu.lisaa_konferenssiviite(
+            self.konferenssiviite(volume="", pages="", kustantaja="")
+        )
+
+        self.assertEqual(self.varasto.teokset[0]["volume"], "")
+        self.assertEqual(self.varasto.teokset[0]["pages"], "")
+        self.assertEqual(self.varasto.teokset[0]["kustantaja"], "")
+
+    def test_konferenssiviitteen_virheellinen_vuosi_aiheuttaa_virheen(self):
+        with self.assertRaises(ValueError):
+            self.palvelu.lisaa_konferenssiviite(
+                self.konferenssiviite(vuosi="virhe")
+            )
+
+    def test_konferenssiviitteen_viiteavain_muodostetaan_automaattisesti(self):
+        tiedot = self.konferenssiviite()
+        del tiedot["viiteavain"]
+
+        viiteavain = self.palvelu.lisaa_konferenssiviite(tiedot)
+
+        self.assertEqual(viiteavain, "Tervo2022")
+        self.assertEqual(
+            self.varasto.teokset[0]["viiteavain"],
+            "Tervo2022"
+        )
