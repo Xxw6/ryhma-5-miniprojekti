@@ -12,7 +12,20 @@ Lisaa Kirja
     Syota  ${kustantaja}
 
 
+Lisaa Konferenssiviite
+    [Arguments]  ${viiteavain}  ${tekijat}  ${otsikko}  ${booktitle}  ${vuosi}  ${volume}  ${pages}  ${kustantaja}
+    Syota  3
+    Syota  ${viiteavain}
+    Syota  ${tekijat}
+    Syota  ${otsikko}
+    Syota  ${booktitle}
+    Syota  ${vuosi}
+    Syota  ${volume}
+    Syota  ${pages}
+    Syota  ${kustantaja}
+
+
 Poista Viite
     [Arguments]  ${viiteavain}
-    Syota  5
+    Syota  6
     Syota  ${viiteavain}

@@ -19,6 +19,6 @@ Kirja Ilman Pakollista Kenttaa Antaa Virheen
 
 Lisatty Kirja Nakyy Listauksessa
     Lisaa Kirja  ${EMPTY}  Tervo, Jari  Ukko  2022  Otava
-    Syota  3
+    Syota  4
     Kaynnista Sovellus
-    Tulosteessa Pitaisi Olla  [Tervo2022] Tervo, Jari: Ukko (2022).
+    Tulosteessa Pitaisi Olla  [Tervo2022] Tervo, Jari: Ukko (2022). Otava
