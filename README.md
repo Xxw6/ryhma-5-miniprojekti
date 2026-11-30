@@ -31,13 +31,14 @@ Ohjelma luo tietokannan `references.db` automaattisesti ensimmäisellä käynnis
 
 ## Toiminnot
 
-- `1` lisää kirjaviite (viiteavain muodostetaan automaattisesti)
+- `1` lisää kirjaviite
 - `2` lisää artikkeliviite
-- `3` listaa tallennetut viitteet
-- `4` tallenna BibTeX-tiedostoksi
-- `5` poista viite viiteavaimen perusteella
-- `6` hae viitteitä kirjoittajan, vuoden tai julkaisijan perusteella
-- `0` lopeta
+- `3` lisää konferenssiviite
+- `4` listaa tallennetut viitteet
+- `5` tallentaa viitteet BibTeX-tiedostoksi
+- `6` poistaa viitteen viiteavaimen perusteella
+- `7` hakee viitteitä kirjoittajan, vuoden tai julkaisijan perusteella
+- `0` lopettaa ohjelman
 
 ## Testaus
 

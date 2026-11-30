@@ -3,8 +3,8 @@ Resource    resource.robot
 
 *** Test Cases ***
 Haku Loytaa Tekijan Perusteella
-    Lisaa Kirja    Tervo, Jari    Ukko    2022    Otava
-    Syota    6
+    Lisaa Kirja    ${EMPTY}    Tervo, Jari    Ukko    2022    Otava
+    Syota    7
     Syota    Tervo
     Syota    ${EMPTY}
     Syota    ${EMPTY}
@@ -12,8 +12,8 @@ Haku Loytaa Tekijan Perusteella
     Tulosteessa Pitaisi Olla    [Tervo2022] Tervo, Jari: Ukko (2022). Otava
 
 Haku Loytaa Vuoden Perusteella
-    Lisaa Kirja    Tervo, Jari    Ukko    2022    Otava
-    Syota    6
+    Lisaa Kirja    ${EMPTY}    Tervo, Jari    Ukko    2022    Otava
+    Syota    7
     Syota    ${EMPTY}
     Syota    2022
     Syota    ${EMPTY}
@@ -21,8 +21,8 @@ Haku Loytaa Vuoden Perusteella
     Tulosteessa Pitaisi Olla    [Tervo2022] Tervo, Jari: Ukko (2022). Otava
 
 Haku Loytaa Kustantajan Perusteella
-    Lisaa Kirja    Tervo, Jari    Ukko    2022    Otava
-    Syota    6
+    Lisaa Kirja    ${EMPTY}    Tervo, Jari    Ukko    2022    Otava
+    Syota    7
     Syota    ${EMPTY}
     Syota    ${EMPTY}
     Syota    Ota
@@ -38,7 +38,7 @@ Haku Loytaa Artikkelin Julkaisun Perusteella
     Syota    2022
     Syota    ${EMPTY}
     Syota    ${EMPTY}
-    Syota    6
+    Syota    7
     Syota    ${EMPTY}
     Syota    ${EMPTY}
     Syota    Julkaisu
@@ -46,8 +46,8 @@ Haku Loytaa Artikkelin Julkaisun Perusteella
     Tulosteessa Pitaisi Olla    [Tervo2022] Tervo, Jari: Testiartikkeli (2022). Julkaisu X
 
 Haku Ilmoittaa Tyhjasta Tuloksesta
-    Lisaa Kirja    Tervo, Jari    Ukko    2022    Otava
-    Syota    6
+    Lisaa Kirja    ${EMPTY}    Tervo, Jari    Ukko    2022    Otava
+    Syota    7
     Syota    EiLoydy
     Syota    ${EMPTY}
     Syota    ${EMPTY}

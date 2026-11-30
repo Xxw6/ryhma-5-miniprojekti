@@ -27,6 +27,21 @@ def artikkeli(**muutokset):
     tiedot.update(muutokset)
     return tiedot
 
+def konferenssiviite(**muutokset):
+    tiedot = {
+        "viiteavain": "Tervo22",
+        "tyyppi": "inproceedings",
+        "tekijat": "Tervo, Jari",
+        "otsikko": "Esimerkkiartikkeli",
+        "vuosi": 2022,
+        "booktitle": "Proceedings of Example Conference",
+        "volume": "10",
+        "pages": "15-20",
+        "kustantaja": "Example Publisher",
+    }
+    tiedot.update(muutokset)
+    return tiedot
+
 
 class TestBibtex(unittest.TestCase):
     def test_kirjaviite_alkaa_tyypilla_ja_avaimella(self):
@@ -77,3 +92,40 @@ class TestBibtex(unittest.TestCase):
 
         self.assertNotIn("volume", viite)
         self.assertNotIn("pages", viite)
+
+    def test_konferenssiviite_muodostuu_oikealla_tyypilla(self):
+        viite = muodosta_viite(konferenssiviite())
+
+        self.assertTrue(viite.startswith("@inproceedings{Tervo22,"))
+
+    def test_konferenssiviitteen_kentat_tulevat_mukaan(self):
+        viite = muodosta_viite(konferenssiviite())
+
+        self.assertIn("author = {Tervo, Jari},", viite)
+        self.assertIn("title = {Esimerkkiartikkeli},", viite)
+        self.assertIn(
+            "booktitle = {Proceedings of Example Conference},",
+            viite
+        )
+        self.assertIn("year = {2022},", viite)
+        self.assertIn("volume = {10},", viite)
+        self.assertIn("pages = {15-20},", viite)
+        self.assertIn("publisher = {Example Publisher},", viite)
+
+    def test_konferenssiviitteen_tyhjia_vapaaehtoisia_kenttia_ei_tulosteta(self):
+        viite = muodosta_viite(
+            konferenssiviite(volume="", pages="", kustantaja="")
+        )
+
+        self.assertNotIn("volume", viite)
+        self.assertNotIn("pages", viite)
+        self.assertNotIn("publisher", viite)
+
+    def test_konferenssiviite_mukana_bibtex_tiedostossa(self):
+        tulos = muodosta_bibtex([konferenssiviite()])
+
+        self.assertIn("@inproceedings{Tervo22,", tulos)
+        self.assertIn(
+            "booktitle = {Proceedings of Example Conference},",
+            tulos
+        )

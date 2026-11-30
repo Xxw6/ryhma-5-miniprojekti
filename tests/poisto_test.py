@@ -60,7 +60,7 @@ class TestPoisto(unittest.TestCase):
         self.assertEqual(self.avaimet(), [])
 
     def test_kayttoliittyma_poistaa_viitteen(self):
-        io = StubIO(["5", self.avain, "0"])
+        io = StubIO(["6", self.avain, "0"])
 
         Sovellus(self.palvelu, io).kaynnista()
 
@@ -68,7 +68,7 @@ class TestPoisto(unittest.TestCase):
         self.assertEqual(self.avaimet(), [])
 
     def test_kayttoliittyma_kertoo_olemattomasta_avaimesta(self):
-        io = StubIO(["5", "EiOle2000", "0"])
+        io = StubIO(["6", "EiOle2000", "0"])
 
         Sovellus(self.palvelu, io).kaynnista()
 

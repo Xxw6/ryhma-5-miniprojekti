@@ -47,7 +47,7 @@ class TestValikonIO(unittest.TestCase):
         sovellus.kaynnista()
 
         self.assertEqual(io.kysymykset, ["Valinta: ", "Valinta: "])
-        self.assertIn("Valitse 1, 2, 3, 4, 5, 6 tai 0.", io.tulosteet)
+        self.assertIn("Valitse 1, 2, 3, 4, 5, 6, 7 tai 0.", io.tulosteet)
 
 class TestSyoteTulostus(unittest.TestCase):
     def test_lue_valittaa_kysymyksen_ja_palauttaa_kayttajan_syotteen(self):
@@ -69,7 +69,7 @@ class TestSyoteTulostus(unittest.TestCase):
 
 class TestHaunKayttoliittyma(unittest.TestCase):
     def test_haku_nayttaa_kirjaviitteen_tuloksen(self):
-        io = StubIO(["6", "Tervo", "2022", "Otava", "0"])
+        io = StubIO(["7", "Tervo", "2022", "Otava", "0"])
         palvelu = Mock()
         palvelu.hae_viitteet.return_value = [{
             "tyyppi": "book",
@@ -94,7 +94,7 @@ class TestHaunKayttoliittyma(unittest.TestCase):
         )
 
     def test_haku_nayttaa_artikkeliviitteen_tuloksen(self):
-        io = StubIO(["6", "Tervo", "", "", "0"])
+        io = StubIO(["7", "Tervo", "2022", "Otava", "0"])
         palvelu = Mock()
         palvelu.hae_viitteet.return_value = [{
             "tyyppi": "article",
@@ -115,7 +115,7 @@ class TestHaunKayttoliittyma(unittest.TestCase):
         )
 
     def test_haku_ilmoittaa_tyhjasta_tuloksesta(self):
-        io = StubIO(["6", "Ei löydy", "", "", "0"])
+        io = StubIO(["7", "Tervo", "2022", "Otava", "0"])
         palvelu = Mock()
         palvelu.hae_viitteet.return_value = []
 
@@ -125,7 +125,7 @@ class TestHaunKayttoliittyma(unittest.TestCase):
         self.assertIn("Ei hakutuloksia.", io.tulosteet)
 
     def test_haku_ilmoittaa_virheellisista_hakuehdoista(self):
-        io = StubIO(["6", "", "", "", "0"])
+        io = StubIO(["7", "Tervo", "2022", "Otava", "0"])
         palvelu = Mock()
         palvelu.hae_viitteet.side_effect = ValueError(
             "Anna vähintään yksi hakuehto."

@@ -26,10 +26,11 @@ class Sovellus:
             self.syote_tulostus.kirjoita(
                 "\n1 Lisää kirjaviite"
                 "\n2 Lisää artikkeliviite"
-                "\n3 Listaa teokset"
-                "\n4 Tallenna BibTeX-tiedostoksi"
-                "\n5 Poista viite"
-                "\n6 Hae viitteitä"
+                "\n3 Lisää konferenssiviite"
+                "\n4 Listaa teokset"
+                "\n5 Tallenna BibTeX-tiedostoksi"
+                "\n6 Poista viite"
+                "\n7 Hae viitteitä"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -41,29 +42,36 @@ class Sovellus:
             elif valinta == "2":
                 self.lisaa_artikkeli()
             elif valinta == "3":
-                self.listaa_teokset()
+                self.lisaa_konferenssiviite()
             elif valinta == "4":
-                self.tallenna_bibtex()
+                self.listaa_teokset()
             elif valinta == "5":
-                self.poista_viite()
+                self.tallenna_bibtex()
             elif valinta == "6":
+                self.poista_viite()
+            elif valinta == "7":
                 self.hae_viitteet()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6 tai 0."
+                    "Valitse 1, 2, 3, 4, 5, 6, 7 tai 0."
                 )
-
 
     def lisaa_teos(self):
         teos = {
-            "tekijat": self.syote_tulostus.lue("Tekijat: "),
+            "viiteavain": self.syote_tulostus.lue(
+                "Viiteavain (jätä tyhjäksi automaattista muodostamista varten): "
+            ),
+            "tekijat": self.syote_tulostus.lue("Tekijät: "),
             "otsikko": self.syote_tulostus.lue("Teoksen nimi: "),
             "vuosi": self.syote_tulostus.lue("Julkaisuvuosi: "),
-            "kustantaja": self.syote_tulostus.lue("Kustantaja (vapaaehtoinen): "),
+            "kustantaja": self.syote_tulostus.lue(
+                "Kustantaja (vapaaehtoinen): "
+            ),
         }
         try:
             viiteavain = self.palvelu.lisaa_teos(teos)
-            self.syote_tulostus.kirjoita(f"Teos tallennettu viiteavaimella {viiteavain}."
+            self.syote_tulostus.kirjoita(
+                f"Teos tallennettu viiteavaimella {viiteavain}."
             )
         except ValueError as virhe:
             self.syote_tulostus.kirjoita(str(virhe))
@@ -71,9 +79,9 @@ class Sovellus:
     def lisaa_artikkeli(self):
         artikkeli = {
             "viiteavain": self.syote_tulostus.lue(
-                "Viiteavain (esim. tekija + vuosi): "
+                "Viiteavain (jätä tyhjäksi automaattista muodostamista varten): "
             ),
-            "tekijat": self.syote_tulostus.lue("Tekijat: "),
+            "tekijat": self.syote_tulostus.lue("Tekijät: "),
             "otsikko": self.syote_tulostus.lue("Artikkelin otsikko: "),
             "journal": self.syote_tulostus.lue("Julkaisun nimi (journal): "),
             "vuosi": self.syote_tulostus.lue("Julkaisuvuosi: "),
@@ -85,9 +93,41 @@ class Sovellus:
             ),
         }
         try:
-            self.palvelu.lisaa_artikkeli(artikkeli)
+            viiteavain = self.palvelu.lisaa_artikkeli(artikkeli)
             self.syote_tulostus.kirjoita(
-                "Artikkeliviite tallennettu."
+                f"Artikkeliviite tallennettu viiteavaimella {viiteavain}."
+            )
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
+
+    def lisaa_konferenssiviite(self):
+        konferenssiviite = {
+            "viiteavain": self.syote_tulostus.lue(
+                "Viiteavain (jätä tyhjäksi automaattista muodostamista varten): "
+            ),
+            "tekijat": self.syote_tulostus.lue("Tekijät: "),
+            "otsikko": self.syote_tulostus.lue("Artikkelin otsikko: "),
+            "booktitle": self.syote_tulostus.lue(
+                "Konferenssijulkaisun nimi (booktitle): "
+            ),
+            "vuosi": self.syote_tulostus.lue("Julkaisuvuosi: "),
+            "volume": self.syote_tulostus.lue(
+                "Vuosikerta (volume, vapaaehtoinen): "
+            ),
+            "pages": self.syote_tulostus.lue(
+                "Sivut (pages, vapaaehtoinen): "
+            ),
+            "kustantaja": self.syote_tulostus.lue(
+                "Kustantaja (publisher, vapaaehtoinen): "
+            ),
+        }
+
+        try:
+            viiteavain = self.palvelu.lisaa_konferenssiviite(
+                konferenssiviite
+            )
+            self.syote_tulostus.kirjoita(
+                f"Konferenssiviite tallennettu viiteavaimella {viiteavain}."
             )
         except ValueError as virhe:
             self.syote_tulostus.kirjoita(str(virhe))
@@ -101,35 +141,45 @@ class Sovellus:
 
         for teos in teokset:
             if teos["tyyppi"] == "article":
-                self.syote_tulostus.kirjoita(
-                    f"[{teos['viiteavain']}] {teos['tekijat']}: "
-                    f"{teos['otsikko']} ({teos['vuosi']}). "
-                    f"{teos['journal']}"
-                )
+                kuvaus = teos["journal"]
+            elif teos["tyyppi"] == "inproceedings":
+                kuvaus = teos["booktitle"]
             else:
-                self.syote_tulostus.kirjoita(
-                    f"[{teos['viiteavain']}] {teos['tekijat']}: "
-                    f"{teos['otsikko']} ({teos['vuosi']})."
-                )
+                kuvaus = teos.get("kustantaja", "")
 
+            self.syote_tulostus.kirjoita(
+                f"[{teos['viiteavain']}] {teos['tekijat']}: "
+                f"{teos['otsikko']} ({teos['vuosi']}). "
+                f"{kuvaus}"
+            )
 
     def tallenna_bibtex(self):
         teokset = self.palvelu.listaa_teokset()
         if not teokset:
             self.syote_tulostus.kirjoita("Ei tallennettuja teoksia.")
             return
-        nimi = self.syote_tulostus.lue("Tiedoston nimi (references.bib): ").strip()
+
+        nimi = self.syote_tulostus.lue(
+            "Tiedoston nimi (references.bib): "
+        ).strip()
         polku = Path(nimi or "references.bib")
         polku.write_text(muodosta_bibtex(teokset), encoding="utf-8")
-        self.syote_tulostus.kirjoita(f"BibTeX tallennettu: {polku.resolve()}")
+        self.syote_tulostus.kirjoita(
+            f"BibTeX tallennettu: {polku.resolve()}"
+        )
 
     def poista_viite(self):
-        viiteavain = self.syote_tulostus.lue("Poistettavan viitteen viiteavain: ")
+        viiteavain = self.syote_tulostus.lue(
+            "Poistettavan viitteen viiteavain: "
+        )
         try:
             self.palvelu.poista_viite(viiteavain)
-            self.syote_tulostus.kirjoita(f"Viite {viiteavain.strip()} poistettu.")
+            self.syote_tulostus.kirjoita(
+                f"Viite {viiteavain.strip()} poistettu."
+            )
         except ValueError as virhe:
             self.syote_tulostus.kirjoita(str(virhe))
+
 
     def hae_viitteet(self):
         tekija = self.syote_tulostus.lue(
@@ -160,19 +210,19 @@ class Sovellus:
 
         for viite in tulokset:
             if viite["tyyppi"] == "article":
-                self.syote_tulostus.kirjoita(
-                    f"[{viite['viiteavain']}] "
-                    f"{viite['tekijat']}: "
-                    f"{viite['otsikko']} ({viite['vuosi']}). "
-                    f"{viite['journal']}"
-                )
+                kuvaus = viite["journal"]
+            elif viite["tyyppi"] == "inproceedings":
+                kuvaus = viite["booktitle"]
             else:
-                self.syote_tulostus.kirjoita(
-                    f"[{viite['viiteavain']}] "
-                    f"{viite['tekijat']}: "
-                    f"{viite['otsikko']} ({viite['vuosi']}). "
-                    f"{viite.get('kustantaja', '')}"
-                )
+                kuvaus = viite.get("kustantaja", "")
+
+            self.syote_tulostus.kirjoita(
+                f"[{viite['viiteavain']}] "
+                f"{viite['tekijat']}: "
+                f"{viite['otsikko']} ({viite['vuosi']}). "
+                f"{kuvaus}"
+            )
+
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"

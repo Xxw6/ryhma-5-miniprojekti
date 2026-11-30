@@ -15,6 +15,7 @@ class ViiteVarasto:
                 year INTEGER NOT NULL,
                 publisher TEXT,
                 journal TEXT,
+                booktitle TEXT,
                 volume TEXT,
                 pages TEXT
             )
@@ -47,6 +48,21 @@ class ViiteVarasto:
         except sqlite3.IntegrityError as virhe:
             raise ValueError("Viiteavain on jo käytössä.") from virhe
 
+    def lisaa_konferenssiviite(self, viite):
+        try:
+            with self.yhteys:
+                self.yhteys.execute("""
+                    INSERT INTO "references"
+                        (citekey, entry_type, author, title, year,
+                         booktitle, volume, pages, publisher)
+                    VALUES (
+                        :viiteavain, 'inproceedings', :tekijat, :otsikko,
+                        :vuosi, :booktitle, :volume, :pages, :kustantaja
+                    )
+                """, viite)
+        except sqlite3.IntegrityError as virhe:
+            raise ValueError("Viiteavain on jo käytössä.") from virhe
+
     def poista_viite(self, viiteavain):
         with self.yhteys:
             kursori = self.yhteys.execute(
@@ -62,7 +78,7 @@ class ViiteVarasto:
                    title AS otsikko,
                    year AS vuosi,
                    publisher AS kustantaja,
-                   journal, volume, pages
+                   journal, booktitle, volume, pages
             FROM "references"
             ORDER BY id
         """).fetchall()
