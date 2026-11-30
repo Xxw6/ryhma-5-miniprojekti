@@ -30,6 +30,7 @@ class Sovellus:
                 "\n4 Listaa teokset"
                 "\n5 Tallenna BibTeX-tiedostoksi"
                 "\n6 Poista viite"
+                "\n7 Hae viitteitä"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -48,9 +49,11 @@ class Sovellus:
                 self.tallenna_bibtex()
             elif valinta == "6":
                 self.poista_viite()
+            elif valinta == "7":
+                self.hae_viitteet()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6 tai 0."
+                    "Valitse 1, 2, 3, 4, 5, 6, 7 tai 0."
                 )
 
     def lisaa_teos(self):
@@ -176,6 +179,49 @@ class Sovellus:
             )
         except ValueError as virhe:
             self.syote_tulostus.kirjoita(str(virhe))
+
+
+    def hae_viitteet(self):
+        tekija = self.syote_tulostus.lue(
+            "Tekija (vapaaehtoinen): "
+        )
+        vuosi = self.syote_tulostus.lue(
+            "Julkaisuvuosi (vapaaehtoinen): "
+        )
+        julkaisu = self.syote_tulostus.lue(
+            "Julkaisija tai julkaisun nimi (vapaaehtoinen): "
+        )
+
+        try:
+            tulokset = self.palvelu.hae_viitteet(
+                tekija=tekija,
+                vuosi=vuosi,
+                julkaisu=julkaisu
+            )
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
+            return
+
+        if not tulokset:
+            self.syote_tulostus.kirjoita(
+                "Ei hakutuloksia."
+            )
+            return
+
+        for viite in tulokset:
+            if viite["tyyppi"] == "article":
+                kuvaus = viite["journal"]
+            elif viite["tyyppi"] == "inproceedings":
+                kuvaus = viite["booktitle"]
+            else:
+                kuvaus = viite.get("kustantaja", "")
+
+            self.syote_tulostus.kirjoita(
+                f"[{viite['viiteavain']}] "
+                f"{viite['tekijat']}: "
+                f"{viite['otsikko']} ({viite['vuosi']}). "
+                f"{kuvaus}"
+            )
 
 
 def paaohjelma():
