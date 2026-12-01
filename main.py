@@ -39,28 +39,27 @@ class Sovellus:
 
             if valinta == "0":
                 return
-            if valinta == "1":
-                self.lisaa_teos()
-            elif valinta == "2":
-                self.lisaa_artikkeli()
-            elif valinta == "3":
-                self.lisaa_konferenssiviite()
-            elif valinta == "4":
-                self.listaa_teokset()
-            elif valinta == "5":
-                self.tallenna_bibtex()
-            elif valinta == "6":
-                self.poista_viite()
-            elif valinta == "7":
-                self.hae_viitteet()
-            elif valinta == "8":
-                self.lisaa_tagi()
-            elif valinta == "9":
-                self.hae_tagilla()
+
+            toiminto = self._toiminnot().get(valinta)
+            if toiminto:
+                toiminto()
             else:
                 self.syote_tulostus.kirjoita(
                     "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9 tai 0."
                 )
+
+    def _toiminnot(self):
+        return {
+            "1": self.lisaa_teos,
+            "2": self.lisaa_artikkeli,
+            "3": self.lisaa_konferenssiviite,
+            "4": self.listaa_teokset,
+            "5": self.tallenna_bibtex,
+            "6": self.poista_viite,
+            "7": self.hae_viitteet,
+            "8": self.lisaa_tagi,
+            "9": self.hae_tagilla,
+        }
 
     def lisaa_teos(self):
         teos = {
