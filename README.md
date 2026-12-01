@@ -40,6 +40,7 @@ Ohjelma luo tietokannan `references.db` automaattisesti ensimmäisellä käynnis
 - `7` hakee viitteitä kirjoittajan, vuoden tai julkaisijan perusteella
 - `8`: lisää tagi antamalla viitteen viiteavain ja tagin nimi.
 - `9`: hae viitteitä tagin koko nimellä.
+- `10`: listaa tagit ja kunkin tagin viitteiden määrä.
 - `0` lopettaa ohjelman
 
 ## Testaus

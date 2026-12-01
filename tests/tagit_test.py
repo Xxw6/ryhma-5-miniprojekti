@@ -117,3 +117,49 @@ class TestTagit(unittest.TestCase):
                 tulokset = ViitePalvelu(ViiteVarasto(yhteys)).hae_tagilla("kandi")
                 self.assertEqual(tulokset[0]["viiteavain"], "vanha")
             yhteys.close()
+
+
+class TestTagienListaus(unittest.TestCase):
+    def setUp(self):
+        self.yhteys = sqlite3.connect(":memory:")
+        self.palvelu = ViitePalvelu(ViiteVarasto(self.yhteys))
+        for avain in ("eka", "toka"):
+            self.palvelu.lisaa_teos({
+                "viiteavain": avain, "tekijat": "Testi Tekijä",
+                "otsikko": avain, "vuosi": "2022", "kustantaja": ""
+            })
+
+    def tearDown(self):
+        self.yhteys.close()
+
+    def test_ilman_tageja_lista_on_tyhja(self):
+        self.assertEqual(self.palvelu.listaa_tagit(), [])
+
+    def test_listaus_kertoo_viitteiden_maaran_aakkosjarjestyksessa(self):
+        self.palvelu.lisaa_tagi("eka", "kandi")
+        self.palvelu.lisaa_tagi("toka", "kandi")
+        self.palvelu.lisaa_tagi("eka", "gradu")
+        self.assertEqual(
+            self.palvelu.listaa_tagit(),
+            [{"nimi": "gradu", "maara": 1}, {"nimi": "kandi", "maara": 2}],
+        )
+
+    def test_poistetun_viitteen_tagia_ei_lasketa(self):
+        self.palvelu.lisaa_tagi("eka", "kandi")
+        self.palvelu.lisaa_tagi("toka", "kandi")
+        self.palvelu.poista_viite("toka")
+        self.assertEqual(self.palvelu.listaa_tagit(), [{"nimi": "kandi", "maara": 1}])
+
+    def test_kayttoliittyma_tulostaa_tagit_maarineen(self):
+        self.palvelu.lisaa_tagi("eka", "kandi")
+        self.palvelu.lisaa_tagi("toka", "kandi")
+        self.palvelu.lisaa_tagi("eka", "gradu")
+        io = StubIO(["10", "0"])
+        Sovellus(self.palvelu, io).kaynnista()
+        self.assertIn("gradu: 1 viite", io.tulosteet)
+        self.assertIn("kandi: 2 viitettä", io.tulosteet)
+
+    def test_kayttoliittyma_ilmoittaa_kun_tageja_ei_ole(self):
+        io = StubIO(["10", "0"])
+        Sovellus(self.palvelu, io).kaynnista()
+        self.assertIn("Ei tageja.", io.tulosteet)

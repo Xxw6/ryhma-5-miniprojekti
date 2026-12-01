@@ -33,6 +33,7 @@ class Sovellus:
                 "\n7 Hae viitteitä"
                 "\n8 Lisää tagi viitteeseen"
                 "\n9 Hae tagilla"
+                "\n10 Listaa tagit"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -45,7 +46,7 @@ class Sovellus:
                 toiminto()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9 tai 0."
+                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 tai 0."
                 )
 
     def _toiminnot(self):
@@ -59,6 +60,7 @@ class Sovellus:
             "7": self.hae_viitteet,
             "8": self.lisaa_tagi,
             "9": self.hae_tagilla,
+            "10": self.listaa_tagit,
         }
 
     def lisaa_teos(self):
@@ -255,6 +257,17 @@ class Sovellus:
                 f"[{viite['viiteavain']}] {viite['tekijat']}: "
                 f"{viite['otsikko']} ({viite['vuosi']})."
             )
+
+    def listaa_tagit(self):
+        tagit = self.palvelu.listaa_tagit()
+        if not tagit:
+            self.syote_tulostus.kirjoita("Ei tageja.")
+            return
+
+        for tagi in tagit:
+            sana = "viite" if tagi["maara"] == 1 else "viitettä"
+            self.syote_tulostus.kirjoita(f"{tagi['nimi']}: {tagi['maara']} {sana}")
+
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"

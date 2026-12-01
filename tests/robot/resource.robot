@@ -29,3 +29,9 @@ Poista Viite
     [Arguments]  ${viiteavain}
     Syota  6
     Syota  ${viiteavain}
+
+Lisaa Tagi
+    [Arguments]  ${viiteavain}  ${tagi}
+    Syota  8
+    Syota  ${viiteavain}
+    Syota  ${tagi}
