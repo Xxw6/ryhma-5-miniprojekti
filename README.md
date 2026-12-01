@@ -38,6 +38,8 @@ Ohjelma luo tietokannan `references.db` automaattisesti ensimmäisellä käynnis
 - `5` tallentaa viitteet BibTeX-tiedostoksi
 - `6` poistaa viitteen viiteavaimen perusteella
 - `7` hakee viitteitä kirjoittajan, vuoden tai julkaisijan perusteella
+- `8`: lisää tagi antamalla viitteen viiteavain ja tagin nimi.
+- `9`: hae viitteitä tagin koko nimellä.
 - `0` lopettaa ohjelman
 
 ## Testaus
