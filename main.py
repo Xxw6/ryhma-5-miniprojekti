@@ -31,6 +31,8 @@ class Sovellus:
                 "\n5 Tallenna BibTeX-tiedostoksi"
                 "\n6 Poista viite"
                 "\n7 Hae viitteitä"
+                "\n8 Lisää tagi viitteeseen"
+                "\n9 Hae tagilla"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -51,9 +53,13 @@ class Sovellus:
                 self.poista_viite()
             elif valinta == "7":
                 self.hae_viitteet()
+            elif valinta == "8":
+                self.lisaa_tagi()
+            elif valinta == "9":
+                self.hae_tagilla()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6, 7 tai 0."
+                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9 tai 0."
                 )
 
     def lisaa_teos(self):
@@ -222,7 +228,34 @@ class Sovellus:
                 f"{viite['otsikko']} ({viite['vuosi']}). "
                 f"{kuvaus}"
             )
+    def lisaa_tagi(self):
+        viiteavain = self.syote_tulostus.lue("Viiteavain: ")
+        tagi = self.syote_tulostus.lue("Tagi: ")
+        try:
+            lisatty = self.palvelu.lisaa_tagi(viiteavain, tagi)
+            viesti = "Tagi lisätty." if lisatty else "Tagi on jo liitetty viitteeseen."
+            self.syote_tulostus.kirjoita(viesti)
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
 
+    def hae_tagilla(self):
+        tagi = self.syote_tulostus.lue("Haettava tagi: ")
+
+        try:
+            tulokset = self.palvelu.hae_tagilla(tagi)
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
+            return
+
+        if not tulokset:
+            self.syote_tulostus.kirjoita("Ei hakutuloksia.")
+            return
+
+        for viite in tulokset:
+            self.syote_tulostus.kirjoita(
+                f"[{viite['viiteavain']}] {viite['tekijat']}: "
+                f"{viite['otsikko']} ({viite['vuosi']})."
+            )
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"

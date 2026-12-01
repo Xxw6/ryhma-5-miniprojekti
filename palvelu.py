@@ -175,3 +175,20 @@ class ViitePalvelu:
             tulokset.append(viite)
 
         return tulokset
+
+    def lisaa_tagi(self, viiteavain, tagi):
+        viiteavain = viiteavain.strip()
+        tagi = self._tarkista_tagi(tagi)
+        if not viiteavain:
+            raise ValueError("Anna viiteavain.")
+        return self.varasto.lisaa_tagi(viiteavain, tagi)
+
+    def hae_tagilla(self, tagi):
+        return self.varasto.hae_tagilla(self._tarkista_tagi(tagi))
+
+    @staticmethod
+    def _tarkista_tagi(tagi):
+        tagi = tagi.strip().casefold()
+        if not tagi:
+            raise ValueError("Anna tagin nimi.")
+        return tagi
