@@ -186,6 +186,9 @@ class ViitePalvelu:
     def hae_tagilla(self, tagi):
         return self.varasto.hae_tagilla(self._tarkista_tagi(tagi))
 
+    def listaa_tagit(self):
+        return self.varasto.listaa_tagit()
+
     @staticmethod
     def _tarkista_tagi(tagi):
         tagi = tagi.strip().casefold()

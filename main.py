@@ -33,34 +33,35 @@ class Sovellus:
                 "\n7 Hae viitteitä"
                 "\n8 Lisää tagi viitteeseen"
                 "\n9 Hae tagilla"
+                "\n10 Listaa tagit"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
 
             if valinta == "0":
                 return
-            if valinta == "1":
-                self.lisaa_teos()
-            elif valinta == "2":
-                self.lisaa_artikkeli()
-            elif valinta == "3":
-                self.lisaa_konferenssiviite()
-            elif valinta == "4":
-                self.listaa_teokset()
-            elif valinta == "5":
-                self.tallenna_bibtex()
-            elif valinta == "6":
-                self.poista_viite()
-            elif valinta == "7":
-                self.hae_viitteet()
-            elif valinta == "8":
-                self.lisaa_tagi()
-            elif valinta == "9":
-                self.hae_tagilla()
+
+            toiminto = self._toiminnot().get(valinta)
+            if toiminto:
+                toiminto()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9 tai 0."
+                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 tai 0."
                 )
+
+    def _toiminnot(self):
+        return {
+            "1": self.lisaa_teos,
+            "2": self.lisaa_artikkeli,
+            "3": self.lisaa_konferenssiviite,
+            "4": self.listaa_teokset,
+            "5": self.tallenna_bibtex,
+            "6": self.poista_viite,
+            "7": self.hae_viitteet,
+            "8": self.lisaa_tagi,
+            "9": self.hae_tagilla,
+            "10": self.listaa_tagit,
+        }
 
     def lisaa_teos(self):
         teos = {
@@ -256,6 +257,17 @@ class Sovellus:
                 f"[{viite['viiteavain']}] {viite['tekijat']}: "
                 f"{viite['otsikko']} ({viite['vuosi']})."
             )
+
+    def listaa_tagit(self):
+        tagit = self.palvelu.listaa_tagit()
+        if not tagit:
+            self.syote_tulostus.kirjoita("Ei tageja.")
+            return
+
+        for tagi in tagit:
+            sana = "viite" if tagi["maara"] == 1 else "viitettä"
+            self.syote_tulostus.kirjoita(f"{tagi['nimi']}: {tagi['maara']} {sana}")
+
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"

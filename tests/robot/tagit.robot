@@ -41,3 +41,19 @@ Tuntematon Tagi Antaa Tyhjan Tuloksen
     Syota    tuntematon
     Kaynnista Sovellus
     Tulosteessa Pitaisi Olla    Ei hakutuloksia.
+
+Tagien Listaus Nayttaa Viitteiden Maaran
+    Lisaa Kirja    Martin2008    Martin, Robert    Clean Code    2008    Prentice Hall
+    Lisaa Kirja    Tervo2022    Tervo, Jari    Ukko    2022    Otava
+    Lisaa Tagi    Martin2008    kandi
+    Lisaa Tagi    Tervo2022    kandi
+    Lisaa Tagi    Tervo2022    gradu
+    Syota    10
+    Kaynnista Sovellus
+    Tulosteessa Pitaisi Olla    gradu: 1 viite
+    Tulosteessa Pitaisi Olla    kandi: 2 viitettä
+
+Tagien Listaus Ilman Tageja Antaa Ilmoituksen
+    Syota    10
+    Kaynnista Sovellus
+    Tulosteessa Pitaisi Olla    Ei tageja.

@@ -156,3 +156,14 @@ class ViiteVarasto:
         """, (tagi,)).fetchall()
 
         return [dict(rivi) for rivi in rivit]
+
+    def listaa_tagit(self):
+        rivit = self.yhteys.execute("""
+            SELECT t.nimi, COUNT(vt.viite_id) AS maara
+            FROM tagit AS t
+            JOIN viite_tagit AS vt ON vt.tagi_id = t.id
+            GROUP BY t.id
+            ORDER BY t.nimi
+        """).fetchall()
+
+        return [dict(rivi) for rivi in rivit]
