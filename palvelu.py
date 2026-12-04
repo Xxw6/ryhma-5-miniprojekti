@@ -195,3 +195,36 @@ class ViitePalvelu:
         if not tagi:
             raise ValueError("Anna tagin nimi.")
         return tagi
+
+    def hae_viite(self, viiteavain):
+        return self.varasto.hae_viite(viiteavain)
+
+    def paivita_viite(self, viite, alkuperainen_viiteavain):
+        self.varasto.paivita_viite(
+            viite,
+            alkuperainen_viiteavain
+        )
+
+    def viiteavain_on_olemassa(self, viiteavain):
+        return self.varasto.viiteavain_on_olemassa(viiteavain)
+
+    def hae_viitteen_tagit(self, viiteavain):
+        return self.varasto.hae_viitteen_tagit(
+            viiteavain
+        )
+
+
+    def paivita_viitteen_tagit(
+        self,
+        viiteavain,
+        tagit
+    ):
+        self.varasto.poista_viitteen_tagit(
+            viiteavain
+        )
+
+        for tagi in tagit:
+            self.lisaa_tagi(
+                viiteavain,
+                tagi
+            )

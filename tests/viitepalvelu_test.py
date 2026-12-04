@@ -396,3 +396,144 @@ class TestViitePalvelu(unittest.TestCase):
             self.varasto.teokset[0]["viiteavain"],
             "Tervo2022"
         )
+
+class KoeVarasto:
+    def __init__(self):
+        self.haettu_viiteavain = None
+        self.paivitetty_viite = None
+        self.paivitetty_alkuperainen = None
+        self.poistettu_viiteavain = None
+
+    def hae_viite(self, viiteavain):
+        self.haettu_viiteavain = viiteavain
+        return {"citekey": viiteavain}
+
+    def paivita_viite(self, viite, alkuperainen_viiteavain):
+        self.paivitetty_viite = viite
+        self.paivitetty_alkuperainen = alkuperainen_viiteavain
+
+    def viiteavain_on_olemassa(self, viiteavain):
+        return viiteavain == "olemassa"
+
+    def hae_viitteen_tagit(self, viiteavain):
+        return ["python", "tekoaly"]
+
+    def poista_viitteen_tagit(self, viiteavain):
+        self.poistettu_viiteavain = viiteavain
+
+    def test_hae_viite_palauttaa_varaston_paluuarvon(self):
+        varasto = KoeVarasto()
+        palvelu = ViitePalvelu(varasto)
+
+        viite = palvelu.hae_viite("testi")
+
+        self.assertEqual("testi", viite["citekey"])
+        self.assertEqual("testi", varasto.haettu_viiteavain)
+
+    def test_paivita_viite_valittaa_tiedot_varastolle(self):
+        varasto = KoeVarasto()
+        palvelu = ViitePalvelu(varasto)
+
+        viite = {
+            "citekey": "uusi"
+        }
+
+        palvelu.paivita_viite(
+            viite,
+            "vanha"
+        )
+
+        self.assertEqual(
+            viite,
+            varasto.paivitetty_viite
+        )
+
+        self.assertEqual(
+            "vanha",
+            varasto.paivitetty_alkuperainen
+        )
+
+    def test_viiteavain_on_olemassa(self):
+        varasto = KoeVarasto()
+        palvelu = ViitePalvelu(varasto)
+
+        self.assertTrue(
+            palvelu.viiteavain_on_olemassa(
+                "olemassa"
+            )
+        )
+
+
+    def test_viiteavainta_ei_ole(self):
+        varasto = KoeVarasto()
+        palvelu = ViitePalvelu(varasto)
+
+        self.assertFalse(
+            palvelu.viiteavain_on_olemassa(
+                "ei_olemassa"
+            )
+        )
+
+    def test_hae_viitteen_tagit_palauttaa_tagit(self):
+        varasto = KoeVarasto()
+        palvelu = ViitePalvelu(varasto)
+
+        tagit = palvelu.hae_viitteen_tagit(
+            "testi"
+        )
+
+        self.assertEqual(
+            ["python", "tekoaly"],
+            tagit
+        )
+
+class KoePalvelu(ViitePalvelu):
+    def __init__(self, varasto):
+        super().__init__(varasto)
+        self.lisatyt_tagit = []
+
+    def lisaa_tagi(self, viiteavain, tagi):
+        self.lisatyt_tagit.append(
+            (viiteavain, tagi)
+        )
+
+    def test_paivita_viitteen_tagit_poistaa_vanhat_ja_lisaa_uudet(self):
+        varasto = KoeVarasto()
+        palvelu = KoePalvelu(varasto)
+
+        palvelu.paivita_viitteen_tagit(
+            "testi",
+            ["python", "tekoaly"]
+        )
+
+        self.assertEqual(
+            "testi",
+            varasto.poistettu_viiteavain
+        )
+
+        self.assertEqual(
+            [
+                ("testi", "python"),
+                ("testi", "tekoaly"),
+            ],
+            palvelu.lisatyt_tagit
+        )        
+
+    def test_paivita_viitteen_tagit_tyhjalla_listalla(self):
+        varasto = KoeVarasto()
+        palvelu = KoePalvelu(varasto)
+
+        palvelu.paivita_viitteen_tagit(
+            "testi",
+            []
+        )
+
+        self.assertEqual(
+            "testi",
+            varasto.poistettu_viiteavain
+        )
+
+        self.assertEqual(
+            [],
+            palvelu.lisatyt_tagit
+        )
