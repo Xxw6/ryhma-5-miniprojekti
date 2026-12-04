@@ -12,6 +12,18 @@ Lisaa Kirja
     Syota  ${kustantaja}
 
 
+Lisaa Artikkeli
+    [Arguments]  ${viiteavain}  ${tekijat}  ${otsikko}  ${journal}  ${vuosi}  ${volume}  ${pages}
+    Syota  2
+    Syota  ${viiteavain}
+    Syota  ${tekijat}
+    Syota  ${otsikko}
+    Syota  ${journal}
+    Syota  ${vuosi}
+    Syota  ${volume}
+    Syota  ${pages}
+
+
 Lisaa Konferenssiviite
     [Arguments]  ${viiteavain}  ${tekijat}  ${otsikko}  ${booktitle}  ${vuosi}  ${volume}  ${pages}  ${kustantaja}
     Syota  3
@@ -24,6 +36,10 @@ Lisaa Konferenssiviite
     Syota  ${pages}
     Syota  ${kustantaja}
 
+Tallenna Bibtex
+    [Arguments]    ${tiedostonimi}
+    Syota    5
+    Syota    ${tiedostonimi}
 
 Poista Viite
     [Arguments]  ${viiteavain}
