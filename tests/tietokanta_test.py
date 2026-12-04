@@ -237,6 +237,180 @@ class TestViiteVarastoKirjat(unittest.TestCase):
             )
 
         self.assertEqual(len(self.varasto.listaa_teokset()), 1)
-            
+
+class TestViiteVarastoMuokkaus(unittest.TestCase):
+    def setUp(self):
+        self.varasto = ViiteVarasto(sqlite3.connect(":memory:"))
+
+    def test_hae_viite_palauttaa_viitteen(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "testi2024",
+            "tekijat": "Testi Tekijä",
+            "otsikko": "Testikirja",
+            "vuosi": "2024",
+            "kustantaja": "Testikustantaja"
+        })
+
+        viite = self.varasto.hae_viite(
+            "testi2024"
+        )
+
+        self.assertIsNotNone(viite)
+        self.assertEqual(
+            "testi2024",
+            viite["citekey"]
+        )
+        self.assertEqual(
+            "Testikirja",
+            viite["title"]
+        )
+
+    def test_hae_viite_palauttaa_none_jos_ei_loydy(self):
+        viite = self.varasto.hae_viite(
+            "olemassaolemattomuus"
+        )
+
+        self.assertIsNone(viite)
+
+    def test_paivita_viite_paivittaa_tiedot(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "vanha",
+            "tekijat": "Vanha Tekijä",
+            "otsikko": "Vanha Otsikko",
+            "vuosi": "2020",
+            "kustantaja": "Vanha Kustantaja"
+        })
+
+        uusi_viite = {
+            "citekey": "uusi",
+            "author": "Uusi Tekijä",
+            "title": "Uusi Otsikko",
+            "year": "2024",
+            "publisher": "Uusi Kustantaja",
+            "journal": None,
+            "booktitle": None,
+            "volume": None,
+            "pages": None,
+        }
+
+        self.varasto.paivita_viite(
+            uusi_viite,
+            "vanha"
+        )
+
+        paivitetty = self.varasto.hae_viite(
+            "uusi"
+        )
+
+        self.assertEqual(
+            "Uusi Tekijä",
+            paivitetty["author"]
+        )
+
+        self.assertEqual(
+            "Uusi Otsikko",
+            paivitetty["title"]
+        )
+
+        self.assertEqual(
+            2024,
+            paivitetty["year"]
+        )       
+
+    def test_viiteavain_on_olemassa_palauttaa_true(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "testi2024",
+            "tekijat": "Tekijä",
+            "otsikko": "Kirja",
+            "vuosi": "2024",
+            "kustantaja": ""
+        })
+
+        self.assertTrue(
+            self.varasto.viiteavain_on_olemassa(
+                "testi2024"
+            )
+        )
+
+    def test_viiteavain_on_olemassa_palauttaa_false(self):
+        self.assertFalse(
+            self.varasto.viiteavain_on_olemassa(
+                "ei_ole"
+            )
+        )        
+
+    def test_hae_viitteen_tagit_palauttaa_tagit(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "testi2024",
+            "tekijat": "Tekijä",
+            "otsikko": "Kirja",
+            "vuosi": "2024",
+            "kustantaja": ""
+        })
+
+        self.varasto.lisaa_tagi(
+            "testi2024",
+            "python"
+        )
+
+        self.varasto.lisaa_tagi(
+            "testi2024",
+            "tekoaly"
+        )
+
+        tagit = self.varasto.hae_viitteen_tagit(
+            "testi2024"
+        )
+
+        self.assertEqual(
+            ["python", "tekoaly"],
+            tagit
+        )
+
+
+    def test_hae_viitteen_tagit_palauttaa_tyhjan_listan(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "testi2024",
+            "tekijat": "Tekijä",
+            "otsikko": "Kirja",
+            "vuosi": "2024",
+            "kustantaja": ""
+        })
+
+        tagit = self.varasto.hae_viitteen_tagit(
+            "testi2024"
+        )
+
+        self.assertEqual([], tagit)
+
+    def test_poista_viitteen_tagit_poistaa_kaikki_tagit(self):
+        self.varasto.lisaa_teos({
+            "viiteavain": "testi2024",
+            "tekijat": "Tekijä",
+            "otsikko": "Kirja",
+            "vuosi": "2024",
+            "kustantaja": ""
+        })
+
+        self.varasto.lisaa_tagi(
+            "testi2024",
+            "python"
+        )
+
+        self.varasto.lisaa_tagi(
+            "testi2024",
+            "tekoaly"
+        )
+
+        self.varasto.poista_viitteen_tagit(
+            "testi2024"
+        )
+
+        tagit = self.varasto.hae_viitteen_tagit(
+            "testi2024"
+        )
+
+        self.assertEqual([], tagit)
+
 if __name__ == "__main__":
     unittest.main()
