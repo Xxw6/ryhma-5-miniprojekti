@@ -23,8 +23,17 @@ class AppLibrary:
     def tulosteessa_pitaisi_olla(self, teksti):
         if teksti not in self._io.tulosteet:
             raise AssertionError(
-                f"Tulosteessa ei ole riviä {teksti!r}. Tulosteet: {self._io.tulosteet}"
+                f"Tulosteessa ei ole riviä {teksti!r}. "
+                f"Tulosteet: {self._io.tulosteet}"
             )
+
+    def tulosteessa_pitaisi_sisaltaa(self, teksti):
+        if not any(teksti in rivi for rivi in self._io.tulosteet):
+            raise AssertionError(
+                f"Tuloste ei sisällä tekstiä {teksti!r}. "
+                f"Tulosteet: {self._io.tulosteet}"
+            )
+
     def tulosteessa_ei_pitaisi_olla(self, teksti):
         if teksti in self._io.tulosteet:
             raise AssertionError(
