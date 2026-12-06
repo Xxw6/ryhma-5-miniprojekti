@@ -34,6 +34,7 @@ class Sovellus:
                 "\n8 Lisää tagi viitteeseen"
                 "\n9 Hae tagilla"
                 "\n10 Listaa tagit"
+                "\n11 Muokkaa viitettä"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -61,6 +62,7 @@ class Sovellus:
             "8": self.lisaa_tagi,
             "9": self.hae_tagilla,
             "10": self.listaa_tagit,
+            "11": self.muokkaa_viitetta,
         }
 
     def lisaa_teos(self):
@@ -268,6 +270,175 @@ class Sovellus:
             sana = "viite" if tagi["maara"] == 1 else "viitettä"
             self.syote_tulostus.kirjoita(f"{tagi['nimi']}: {tagi['maara']} {sana}")
 
+    def lue_oletuksella(
+        self,
+        kysymys,
+        oletus
+    ):
+        arvo = self.syote_tulostus.lue(
+            f"{kysymys} [{oletus}]: "
+        ).strip()
+
+        return arvo if arvo else oletus
+
+    def muokkaa_viitetta(self):
+        viiteavain = self.syote_tulostus.lue(
+            "Muokattavan viitteen viiteavain: "
+        ).strip()
+
+        viite = self.palvelu.hae_viite(
+            viiteavain
+        )
+
+        if not viite:
+            self.syote_tulostus.kirjoita(
+                f"Viitettä '{viiteavain}' ei löytynyt."
+            )
+            return
+
+        alkuperainen_viiteavain = viite["citekey"]
+
+        tagit = self.palvelu.hae_viitteen_tagit(
+            alkuperainen_viiteavain
+        )
+
+        uusi_viite = {
+            "entry_type": viite["entry_type"],
+            "citekey": self.lue_oletuksella(
+                "Viiteavain",
+                viite["citekey"]
+            ),
+            "author": self.lue_oletuksella(
+                "Tekijät",
+                viite["author"]
+            ),
+            "title": self.lue_oletuksella(
+                "Otsikko",
+                viite["title"]
+            ),
+            "year": self.lue_oletuksella(
+                "Vuosi",
+                viite["year"]
+            ),
+        }
+
+        if viite["entry_type"] == "book":
+            uusi_viite["publisher"] = (
+                self.lue_oletuksella(
+                    "Kustantaja",
+                    viite.get(
+                        "publisher",
+                        ""
+                    )
+                )
+            )
+
+        elif viite["entry_type"] == "article":
+            uusi_viite["journal"] = (
+                self.lue_oletuksella(
+                    "Journal",
+                    viite.get(
+                        "journal",
+                        ""
+                    )
+                )
+            )
+
+            uusi_viite["volume"] = (
+                self.lue_oletuksella(
+                    "Volume",
+                    viite.get(
+                        "volume",
+                        ""
+                    )
+                )
+            )
+
+            uusi_viite["pages"] = (
+                self.lue_oletuksella(
+                    "Sivut",
+                    viite.get(
+                        "pages",
+                        ""
+                    )
+                )
+            )
+
+        elif viite["entry_type"] == "inproceedings":
+            uusi_viite["booktitle"] = (
+                self.lue_oletuksella(
+                    "Booktitle",
+                    viite.get(
+                        "booktitle",
+                        ""
+                    )
+                )
+            )
+
+            uusi_viite["volume"] = (
+                self.lue_oletuksella(
+                    "Volume",
+                    viite.get(
+                        "volume",
+                        ""
+                    )
+                )
+            )
+
+            uusi_viite["pages"] = (
+                self.lue_oletuksella(
+                    "Sivut",
+                    viite.get(
+                        "pages",
+                        ""
+                    )
+                )
+            )
+
+            uusi_viite["publisher"] = (
+                self.lue_oletuksella(
+                    "Kustantaja",
+                    viite.get(
+                        "publisher",
+                        ""
+                    )
+                )
+            )
+
+        uudet_tagit = self.lue_oletuksella(
+            "Tagit (pilkulla erotettuna)",
+            ", ".join(tagit)
+        )
+
+        if (
+            uusi_viite["citekey"]
+            != alkuperainen_viiteavain
+            and self.palvelu.viiteavain_on_olemassa(
+                uusi_viite["citekey"]
+            )
+        ):
+            self.syote_tulostus.kirjoita(
+                "Viiteavain on jo käytössä."
+            )
+            return
+
+        self.palvelu.paivita_viite(
+            uusi_viite,
+            alkuperainen_viiteavain
+        )
+
+        self.palvelu.paivita_viitteen_tagit(
+            uusi_viite["citekey"],
+            [
+                tagi.strip()
+                for tagi in uudet_tagit.split(",")
+                if tagi.strip()
+            ]
+        )
+
+        self.syote_tulostus.kirjoita(
+            f"Viite {uusi_viite['citekey']} päivitetty."
+        )
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"

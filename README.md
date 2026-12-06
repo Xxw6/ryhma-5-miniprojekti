@@ -41,6 +41,7 @@ Ohjelma luo tietokannan `references.db` automaattisesti ensimmäisellä käynnis
 - `8`: lisää tagi antamalla viitteen viiteavain ja tagin nimi.
 - `9`: hae viitteitä tagin koko nimellä.
 - `10`: listaa tagit ja kunkin tagin viitteiden määrä.
+- `11`: muokkaa jo olemassaolevaa viitettä.
 - `0` lopettaa ohjelman
 
 ## Testaus
