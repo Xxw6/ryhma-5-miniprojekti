@@ -38,6 +38,22 @@ class ViiteVarasto:
                     REFERENCES tagit (id) ON DELETE CASCADE
             )
         """)
+        self.yhteys.execute("""
+            CREATE TABLE IF NOT EXISTS kategoriat (
+                id INTEGER PRIMARY KEY,
+                nimi TEXT NOT NULL UNIQUE
+            )
+        """)
+        self.yhteys.execute("""
+            CREATE TABLE IF NOT EXISTS viite_kategoriat (
+                viite_id INTEGER PRIMARY KEY,
+                kategoria_id INTEGER NOT NULL,
+                FOREIGN KEY (viite_id)
+                    REFERENCES "references" (id) ON DELETE CASCADE,
+                FOREIGN KEY (kategoria_id)
+                    REFERENCES kategoriat (id) ON DELETE CASCADE
+            )
+        """)
         self.yhteys.commit()
 
     def lisaa_teos(self, teos):
@@ -244,3 +260,41 @@ class ViiteVarasto:
         """, (viiteavain,))
 
         self.yhteys.commit()
+
+    def aseta_kategoria(self, viiteavain, kategoria):
+        with self.yhteys:
+            viite = self.yhteys.execute(
+                'SELECT id FROM "references" WHERE citekey = ?', (viiteavain,)
+            ).fetchone()
+            if viite is None:
+                raise ValueError(f"Viiteavainta {viiteavain} ei löytynyt.")
+            self.yhteys.execute(
+                "INSERT INTO kategoriat (nimi) VALUES (?) ON CONFLICT (nimi) DO NOTHING",
+                (kategoria,)
+            )
+            kategoria_id = self.yhteys.execute(
+                "SELECT id FROM kategoriat WHERE nimi = ?", (kategoria,)
+            ).fetchone()["id"]
+            self.yhteys.execute("""
+                INSERT INTO viite_kategoriat (viite_id, kategoria_id) VALUES (?, ?)
+                ON CONFLICT (viite_id) DO UPDATE SET kategoria_id = excluded.kategoria_id
+            """, (viite["id"], kategoria_id))
+
+    def listaa_kategoriat(self):
+        rivit = self.yhteys.execute(
+            "SELECT nimi FROM kategoriat ORDER BY nimi"
+        ).fetchall()
+        return [rivi["nimi"] for rivi in rivit]
+
+    def hae_kategorialla(self, kategoria):
+        rivit = self.yhteys.execute("""
+            SELECT v.id, v.citekey AS viiteavain, v.entry_type AS tyyppi,
+                   v.author AS tekijat, v.title AS otsikko, v.year AS vuosi,
+                   v.publisher AS kustantaja, v.journal, v.booktitle, v.volume, v.pages
+            FROM "references" AS v
+            JOIN viite_kategoriat AS vk ON vk.viite_id = v.id
+            JOIN kategoriat AS k ON k.id = vk.kategoria_id
+            WHERE k.nimi = ?
+            ORDER BY v.id
+        """, (kategoria,)).fetchall()
+        return [dict(rivi) for rivi in rivit]

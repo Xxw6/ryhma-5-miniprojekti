@@ -228,3 +228,22 @@ class ViitePalvelu:
                 viiteavain,
                 tagi
             )
+
+    def aseta_kategoria(self, viiteavain, kategoria):
+        viiteavain = viiteavain.strip()
+        if not viiteavain:
+            raise ValueError("Anna viiteavain.")
+        self.varasto.aseta_kategoria(viiteavain, self._tarkista_kategoria(kategoria))
+
+    def listaa_kategoriat(self):
+        return self.varasto.listaa_kategoriat()
+
+    def hae_kategorialla(self, kategoria):
+        return self.varasto.hae_kategorialla(self._tarkista_kategoria(kategoria))
+
+    @staticmethod
+    def _tarkista_kategoria(kategoria):
+        kategoria = kategoria.strip().casefold()
+        if not kategoria:
+            raise ValueError("Anna kategorian nimi.")
+        return kategoria

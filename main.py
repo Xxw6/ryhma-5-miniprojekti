@@ -35,6 +35,9 @@ class Sovellus:
                 "\n9 Hae tagilla"
                 "\n10 Listaa tagit"
                 "\n11 Muokkaa viitettä"
+                "\n12 Aseta viitteen kategoria"
+                "\n13 Listaa viitteet kategorialla"
+                "\n14 Listaa kategoriat"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -47,7 +50,7 @@ class Sovellus:
                 toiminto()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 tai 0."
+                    "Valitse 1–14 tai 0."
                 )
 
     def _toiminnot(self):
@@ -63,6 +66,9 @@ class Sovellus:
             "9": self.hae_tagilla,
             "10": self.listaa_tagit,
             "11": self.muokkaa_viitetta,
+            "12": self.aseta_kategoria,
+            "13": self.hae_kategorialla,
+            "14": self.listaa_kategoriat,
         }
 
     def lisaa_teos(self):
@@ -439,6 +445,38 @@ class Sovellus:
         self.syote_tulostus.kirjoita(
             f"Viite {uusi_viite['citekey']} päivitetty."
         )
+
+    def aseta_kategoria(self):
+        viiteavain = self.syote_tulostus.lue("Viiteavain: ")
+        kategoria = self.syote_tulostus.lue("Kategoria (uusi tai olemassa oleva nimi): ")
+        try:
+            self.palvelu.aseta_kategoria(viiteavain, kategoria)
+            self.syote_tulostus.kirjoita("Kategoria asetettu.")
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
+
+    def hae_kategorialla(self):
+        kategoria = self.syote_tulostus.lue("Haettava kategoria: ")
+        try:
+            viitteet = self.palvelu.hae_kategorialla(kategoria)
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
+            return
+        if not viitteet:
+            self.syote_tulostus.kirjoita("Ei viitteitä tässä kategoriassa.")
+        for viite in viitteet:
+            self.syote_tulostus.kirjoita(
+                f"[{viite['viiteavain']}] {viite['tekijat']}: "
+                f"{viite['otsikko']} ({viite['vuosi']})."
+            )
+
+    def listaa_kategoriat(self):
+        kategoriat = self.palvelu.listaa_kategoriat()
+        if not kategoriat:
+            self.syote_tulostus.kirjoita("Ei kategorioita.")
+        for kategoria in kategoriat:
+            self.syote_tulostus.kirjoita(kategoria)
+
 
 def paaohjelma():
     tietokantapolku = Path(__file__).resolve().parent / "references.db"
