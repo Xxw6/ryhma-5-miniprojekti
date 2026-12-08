@@ -35,6 +35,7 @@ class Sovellus:
                 "\n9 Hae tagilla"
                 "\n10 Listaa tagit"
                 "\n11 Muokkaa viitettä"
+                "\n15 Vaihda viiteavain"
                 "\n0 Lopeta"
             )
             valinta = self.syote_tulostus.lue("Valinta: ").strip()
@@ -47,7 +48,7 @@ class Sovellus:
                 toiminto()
             else:
                 self.syote_tulostus.kirjoita(
-                    "Valitse 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 tai 0."
+                    f"Valitse {', '.join(self._toiminnot())} tai 0."
                 )
 
     def _toiminnot(self):
@@ -63,6 +64,7 @@ class Sovellus:
             "9": self.hae_tagilla,
             "10": self.listaa_tagit,
             "11": self.muokkaa_viitetta,
+            "15": self.vaihda_viiteavain,
         }
 
     def lisaa_teos(self):
@@ -189,6 +191,16 @@ class Sovellus:
         except ValueError as virhe:
             self.syote_tulostus.kirjoita(str(virhe))
 
+    def vaihda_viiteavain(self):
+        vanha = self.syote_tulostus.lue("Nykyinen viiteavain: ")
+        uusi = self.syote_tulostus.lue("Uusi viiteavain: ")
+        try:
+            uusi = self.palvelu.vaihda_viiteavain(vanha, uusi)
+            self.syote_tulostus.kirjoita(
+                f"Viiteavain vaihdettu: {vanha.strip()} -> {uusi}."
+            )
+        except ValueError as virhe:
+            self.syote_tulostus.kirjoita(str(virhe))
 
     def hae_viitteet(self):
         tekija = self.syote_tulostus.lue(

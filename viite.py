@@ -17,7 +17,8 @@ class Viite:
         else:
             self.viiteavain = self.muodosta_viiteavain()
 
-    def tarkista_viiteavain(self, viiteavain):
+    @staticmethod
+    def tarkista_viiteavain(viiteavain):
         viiteavain = viiteavain.strip()
 
         if not viiteavain:
