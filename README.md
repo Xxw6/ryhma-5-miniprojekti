@@ -45,6 +45,7 @@ Ohjelma luo tietokannan `references.db` automaattisesti ensimmäisellä käynnis
 - `12`: aseta tai vaihda viitteen kategoria.
 - `13`: listaa tiettyyn kategoriaan kuuluvat viitteet.
 - `14`: listaa kaikki kategoriat.
+- `15`: vaihda viitteen viiteavain (tagit säilyvät).
 - `0` lopettaa ohjelman
 
 ## Testaus
