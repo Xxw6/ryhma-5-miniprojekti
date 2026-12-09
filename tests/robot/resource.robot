@@ -51,3 +51,13 @@ Lisaa Tagi
     Syota  8
     Syota  ${viiteavain}
     Syota  ${tagi}
+
+Muokkaa Viitetta
+    [Arguments]    ${viiteavain}    @{kentat}
+
+    Syota    11
+    Syota    ${viiteavain}
+
+    FOR    ${kentta}    IN    @{kentat}
+        Syota    ${kentta}
+    END
