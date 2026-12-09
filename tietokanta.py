@@ -88,6 +88,19 @@ class ViiteVarasto:
             )
         return kursori.rowcount > 0
 
+    def vaihda_viiteavain(self, vanha_viiteavain, uusi_viiteavain):
+        try:
+            with self.yhteys:
+                kursori = self.yhteys.execute(
+                    'UPDATE "references" SET citekey = ? WHERE citekey = ?',
+                    (uusi_viiteavain, vanha_viiteavain),
+                )
+        except sqlite3.IntegrityError as virhe:
+            raise ValueError(
+                f"Viiteavain {uusi_viiteavain} on jo käytössä."
+            ) from virhe
+        return kursori.rowcount > 0
+
     def lisaa_tagi(self, viiteavain, tagi):
         with self.yhteys:
             viite = self.yhteys.execute(

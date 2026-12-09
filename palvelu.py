@@ -126,6 +126,20 @@ class ViitePalvelu:
         if not self.varasto.poista_viite(viiteavain):
             raise ValueError(f"Viiteavainta {viiteavain} ei löytynyt.")
 
+    def vaihda_viiteavain(self, vanha_viiteavain, uusi_viiteavain):
+        vanha_viiteavain = vanha_viiteavain.strip()
+        if not vanha_viiteavain:
+            raise ValueError("Anna vaihdettavan viitteen viiteavain.")
+        if not self.varasto.viiteavain_on_olemassa(vanha_viiteavain):
+            raise ValueError(f"Viiteavainta {vanha_viiteavain} ei löytynyt.")
+
+        uusi_viiteavain = Viite.tarkista_viiteavain(uusi_viiteavain)
+        if uusi_viiteavain == vanha_viiteavain:
+            raise ValueError("Uusi viiteavain on sama kuin nykyinen.")
+
+        self.varasto.vaihda_viiteavain(vanha_viiteavain, uusi_viiteavain)
+        return uusi_viiteavain
+
     def listaa_teokset(self):
         return self.varasto.listaa_teokset()
 

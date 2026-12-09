@@ -52,6 +52,12 @@ Lisaa Tagi
     Syota  ${viiteavain}
     Syota  ${tagi}
 
+Vaihda Viiteavain
+    [Arguments]  ${vanha}  ${uusi}
+    Syota  15
+    Syota  ${vanha}
+    Syota  ${uusi}
+
 Muokkaa Viitetta
     [Arguments]    ${viiteavain}    @{kentat}
 
