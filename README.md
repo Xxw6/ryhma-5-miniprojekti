@@ -13,6 +13,7 @@ Ohjelmistotuotanto-kurssin miniprojekti, syksy 2026. Ryhmä 5: Teemu, Elli, Samu
 - [Testikattavuus (Codecov)](https://codecov.io/gh/Xxw6/ryhma-5-miniprojekti)
 - [Hyväksymistestit (Robot Framework)](tests/robot)
 - [Definition of Done](DOD.md)
+- [Projektin loppuraportti](LOPPURAPORTTI.md)
 
 ## Asennus ja käyttö
 
